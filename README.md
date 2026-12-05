@@ -26,6 +26,18 @@
 |:---:|:---:|
 | <img src="images/photos/board_assembled_on_scale_43g.jpg" width="300" alt="Assembled board with motors and propellers on a kitchen scale"> | <img src="images/photos/drone_case_top.jpg" width="400" alt="Drone in its printed case, top view"> |
 
+### 🔥 Assembly: stencil, paste, reflow
+
+I assembled the board myself: solder paste through a stencil, parts placed by hand, then reflow on a hot plate.
+
+| 1. Solder-paste stencil | 2. Paste printed on the board |
+|:---:|:---:|
+| <img src="images/photos/assembly_stencil.jpg" width="400" alt="Solder-paste stencil for the drone PCB"> | <img src="images/photos/assembly_paste_printed.jpg" width="400" alt="Solder paste printed on the PCB pads"> |
+
+| 3. Reflow on a hot plate | 4. Reflowed, hand-assembled board |
+|:---:|:---:|
+| <img src="images/photos/assembly_reflow_hot_plate.jpg" width="400" alt="Board reflowing on a hot plate"> | <img src="images/photos/assembly_reflowed_closeup.jpg" width="400" alt="Close-up of the reflowed components"> |
+
 ## 🌍 Project Background
 
 I wanted to see how much of a drone can be done by the PCB alone. There is no separate frame. The board's four arms carry the motors, the landing legs slot into the arms, and everything the drone needs is on the same board: the ESP32 radio and brain, motor drivers, flight sensors, USB programming and battery charging.
