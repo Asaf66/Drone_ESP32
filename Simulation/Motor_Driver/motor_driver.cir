@@ -1,0 +1,42 @@
+* Drone_ESP32 Rev2 - brushed motor driver channel (x4 on the shared +BATT rail)
+* Board values: R21 47R gate, R17 10k pulldown, Q4 SI2302, D2 1N4148W flyback,
+* C10 100n across motor, C8 10u on +BATT, C17 100u (DNP) optional. PWM 15 kHz (firmware LEDC).
+* Assumptions (not measured): 1S LiPo 3.9 V, 50 mohm + 60 nH lead; 720 coreless motor 1.2 ohm, 30 uH,
+* back-EMF 1.1 V at the chosen operating point; ESP32 GPIO ~25 ohm drive.
+
+.param duty=0.6 per={1/15k} vemf=1.1 cbulk=1p
+
+Vbat  bint 0 DC 3.9
+Rbat  bint b1 0.05
+Lbat  b1 batt 60n
+C8    batt 0 10u
+C17   batt 0 {cbulk}
+
+.subckt chan batt pwm
+Rgpio pwm g0 25
+R21   g0 gate 47
+R17   gate 0 10k
+M1    drain gate 0 SI2302
+D2    drain dk D1N4148W
+Rdsen dk batt 1m
+C10   batt drain 100n
+Rm    batt m1 1.2
+Lm    m1 m2 30u
+Vemf  m2 drain DC {vemf}
+.ends
+
+Vpwm pwm 0 PULSE(0 3.3 0 5n 5n {duty*per-5n} {per})
+X1 batt pwm chan
+X2 batt pwm chan
+X3 batt pwm chan
+X4 batt pwm chan
+
+* SI2302: approximate VDMOS fit to datasheet (Vth ~0.8 V, Rds(on) ~50 mohm @ 3.3 V, Ciss ~300 pF)
+.model SI2302 VDMOS(nchan Vto=0.8 Kp=20 Rd=0.015 Rs=0.01 Rg=3 Cgs=220p Cgdmax=120p Cgdmin=25p Cjo=70p Is=1e-12 Rb=0.02 Lambda=0.01)
+* Schottky alternative for comparison (generic 1 A / 40 V class, e.g. B5819W-type)
+.model DSCHOTTKY D(Is=31.7u N=1.373 Rs=0.051 Cjo=110p M=0.35 Vj=0.35 Bv=40 Ibv=1m Eg=0.69 Xti=2)
+* 1N4148 standard model
+.model D1N4148W D(Is=4.352n N=1.906 Rs=0.6458 Cjo=7.048p M=0.285 Vj=0.75 Bv=100 Ibv=100u Tt=3.48n)
+
+.options reltol=1e-4
+.end
