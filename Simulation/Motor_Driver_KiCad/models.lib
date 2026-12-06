@@ -1,0 +1,13 @@
+* Drone_ESP32 motor driver - SPICE models (approximate, for learning)
+*
+* SI2302 N-MOSFET 20 V / 2.5 A, SOT-23.  Vth ~0.8 V, Rds(on) ~40 mOhm @ 4.5 V
+.subckt SI2302 D G S
+M1 D G S VDM_SI2302
+.model VDM_SI2302 VDMOS(nchan Vto=0.8 Kp=20 Rd=0.015 Rs=0.01 Rg=3 Cgs=220p Cgdmax=120p Cgdmin=25p Cjo=70p Is=1e-12 Rb=0.02 Lambda=0.01)
+.ends SI2302
+*
+* 1N4148W small-signal switching diode (as fitted: D2-D5)
+.model D1N4148W D(Is=4.352n N=1.906 Rs=0.6458 Cjo=7.048p M=0.285 Vj=0.75 Bv=100 Ibv=100u Tt=3.48n)
+*
+* Generic 1 A / 40 V Schottky - Rev3 candidate for the flyback diode
+.model DSCHOTTKY D(Is=31.7u N=1.373 Rs=0.051 Cjo=110p M=0.35 Vj=0.35 Bv=40 Ibv=1m Eg=0.69 Xti=2)

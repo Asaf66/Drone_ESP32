@@ -123,9 +123,21 @@ All top-side footprints are unchanged from Rev 1, so the original solder-paste s
 
 ## 📈 Motor-Driver Simulation
 
-Before Rev 2, I simulated one motor channel in ngspice (KiCad's built-in SPICE) with the board's real values: 47 Ω gate resistor, 10 kΩ pull-down, SI2302, 1N4148W flyback diode, 15 kHz PWM. It confirms the flyback diode clamps the drain spike, and it shows how much the optional 100 µF bulk capacitor (C17) smooths the battery rail when all four motors switch together. Motor and battery parameters are estimates, not measurements. Source and script: [`Simulation/Motor_Driver/`](Simulation/Motor_Driver/).
+To check the Rev 2 motor driver, I simulated all four channels in ngspice (KiCad's built-in SPICE) with the board's real values: 47 Ω gate resistor, 10 kΩ pull-down, SI2302, 1N4148W flyback diode, 100 nF across the motor, 15 kHz PWM at 60 % duty. Motor and battery parameters are estimates, not measurements.
+
+What the simulation showed:
+
+- **The flyback diode is undersized.** When the MOSFET turns off, about 1.6 A peak flows through the 1N4148W, well above its ~0.3 A repetitive rating, and it drops about 1.7 V, so the drain reaches about 5.9 V. A Schottky diode lowers the peak to about 4.4 V and removes the ringing after turn-off.
+- **The bulk capacitor matters.** With all four motors switching together, the +BATT rail has about 590 mV of ripple. Fitting the optional 100 µF capacitor (C17, not populated on Rev 2) cuts it to about 320 mV and removes the spikes.
+
+Both are planned for the next revision: a Schottky flyback diode and C17 populated.
+
+- [`Simulation/Motor_Driver_KiCad/`](Simulation/Motor_Driver_KiCad/): KiCad project that runs in the built-in simulator (Inspect → Simulator), with notes on each part of the circuit.
+- [`Simulation/Motor_Driver/`](Simulation/Motor_Driver/): the same circuit as a plain netlist with a Python script that produces the plots below.
 
 <img src="Simulation/Motor_Driver/motor_driver_sim.png" width="600" alt="ngspice simulation of the motor driver channel">
+
+<img src="Simulation/Motor_Driver/flyback_diode_compare.png" width="600" alt="1N4148W vs Schottky flyback diode comparison">
 
 ## 🛡️ Design-for-Safety Choices
 
@@ -188,7 +200,7 @@ Drone_ESP32/
 ├── Gerbers/                   # Gerbers, drill files, JLCPCB zip
 ├── BOM.csv · CPL.csv          # JLCPCB assembly files
 ├── Mechanical/                # STEP, outline DXF, 3D-printed case (OpenSCAD + STL)
-├── Simulation/                # ngspice motor-driver simulation
+├── Simulation/                # motor-driver simulation (KiCad project + ngspice script)
 ├── docs/                      # Rev 2 design review, 1:1 print
 ├── DATA SHEET/                # component datasheets
 └── images/                    # renders, schematic exports, photos
